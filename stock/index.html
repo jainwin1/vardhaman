@@ -22,30 +22,43 @@
     --navy:#0e2a47;
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-  html,body{background:#f4f6fa;color:#1a1f2b;min-height:100vh}
-  .page{max-width:1440px;margin:0 auto;padding:48px 32px 80px}
+  html,body{background:#f4f6fa;color:#1a1f2b;min-height:100vh;overflow-x:hidden}
+  .page{max-width:1440px;margin:0 auto;padding:clamp(20px,4vw,48px) clamp(14px,3vw,32px) 60px}
   .cover{
     background:linear-gradient(135deg,#0e2a47 0%,#162d4e 60%,#e83e63 300%);
-    color:#fff;padding:56px 48px;border-radius:20px;margin-bottom:48px;
+    color:#fff;padding:clamp(28px,5vw,56px) clamp(22px,4vw,48px);
+    border-radius:clamp(14px,2vw,20px);margin-bottom:clamp(28px,4vw,48px);
     box-shadow:0 20px 60px rgba(14,42,71,.15);
   }
-  .cover .tag{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:700;margin-bottom:12px}
-  .cover h1{font-size:44px;font-weight:800;margin-bottom:12px;letter-spacing:-.5px}
-  .cover p{font-size:18px;color:#cfd8e5;max-width:720px;line-height:1.5}
-  .cover-meta{display:flex;gap:40px;margin-top:36px;padding-top:28px;border-top:1px solid rgba(255,255,255,.15)}
+  .cover .tag{font-size:clamp(10px,1.1vw,12px);letter-spacing:2px;color:var(--gold);font-weight:700;margin-bottom:12px}
+  .cover h1{font-size:clamp(28px,4.5vw,44px);font-weight:800;margin-bottom:12px;letter-spacing:-.5px;line-height:1.15}
+  .cover p{font-size:clamp(14px,1.6vw,18px);color:#cfd8e5;max-width:720px;line-height:1.5}
+  .cover-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:clamp(16px,2.5vw,40px);margin-top:clamp(20px,3vw,36px);padding-top:clamp(18px,2.5vw,28px);border-top:1px solid rgba(255,255,255,.15)}
   .cover-meta div{font-size:13px}
   .cover-meta strong{display:block;color:var(--gold);font-size:11px;letter-spacing:1.5px;margin-bottom:6px}
-  .legend{background:#fff;border-radius:12px;padding:20px 28px;margin-bottom:36px;display:flex;gap:32px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-  .legend-item{display:flex;align-items:center;gap:10px;font-size:13px;color:#4b5768}
-  .legend-dot{width:10px;height:10px;border-radius:50%}
-  .section-title{font-size:22px;font-weight:700;color:#0e2a47;margin:48px 0 8px;display:flex;align-items:baseline;gap:14px}
-  .section-title .num{font-size:13px;color:var(--pink);font-weight:800;letter-spacing:1.5px}
-  .section-sub{font-size:14px;color:#6b7a8f;margin-bottom:24px;max-width:720px}
-  .phones-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:32px;margin-bottom:40px}
+  .legend{background:#fff;border-radius:12px;padding:clamp(14px,2vw,20px) clamp(18px,2.5vw,28px);margin-bottom:clamp(24px,3vw,36px);display:flex;gap:clamp(16px,2.5vw,32px);flex-wrap:wrap;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .legend-item{display:flex;align-items:center;gap:10px;font-size:clamp(11px,1.1vw,13px);color:#4b5768}
+  .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .section-title{font-size:clamp(17px,2.2vw,22px);font-weight:700;color:#0e2a47;margin:clamp(30px,4vw,48px) 0 8px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .section-title .num{font-size:clamp(11px,1.2vw,13px);color:var(--pink);font-weight:800;letter-spacing:1.5px}
+  .section-sub{font-size:clamp(12px,1.3vw,14px);color:#6b7a8f;margin-bottom:clamp(18px,2.5vw,24px);max-width:720px;line-height:1.5}
+  .phones-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(18px,2.5vw,32px);margin-bottom:clamp(30px,4vw,40px)}
+  @media (max-width:520px){
+    .phones-row{grid-template-columns:1fr}
+  }
 
-  /* Phone frame */
+  /* Phone frame — locked at 310px so every pixel inside stays correct.
+     Narrow viewports get the ENTIRE phone scaled proportionally via transform. */
+  .phone-wrap{
+    display:flex;justify-content:center;
+    /* reserve exact height since scaled child leaves dead space */
+    --scale:1;
+    height:calc(664px * var(--scale));
+  }
   .phone{
-    background:#000;border-radius:42px;padding:12px;width:310px;margin:0 auto;
+    background:#000;border-radius:42px;padding:12px;
+    width:310px;flex-shrink:0;
+    transform:scale(var(--scale));transform-origin:top center;
     box-shadow:0 18px 42px rgba(14,42,71,.18),0 2px 8px rgba(0,0,0,.06);
     position:relative;
   }
@@ -57,6 +70,13 @@
     background:var(--bg);border-radius:32px;overflow:hidden;height:640px;
     color:var(--text);position:relative;display:flex;flex-direction:column;
     transition:background .25s,color .25s;
+  }
+  /* Scale down on narrow viewports. The 334 = 310 + 2*12 padding. */
+  @media (max-width:380px){
+    .phone-wrap{--scale:calc((100vw - 32px) / 334)}
+  }
+  @media (min-width:381px) and (max-width:420px){
+    .phone-wrap{--scale:0.95}
   }
   /* LIGHT THEME: scoped to .screen[data-theme="light"] — overrides the dark tokens */
   .screen[data-theme="light"]{
@@ -178,7 +198,7 @@
   .g-8{gap:8px}.g-10{gap:10px}.g-12{gap:12px}
 
   /* Sticky footer */
-  footer{margin-top:60px;padding:28px 0;text-align:center;color:#6b7a8f;font-size:13px;border-top:1px solid #e3e7ee}
+  footer{margin-top:clamp(40px,6vw,60px);padding:clamp(20px,3vw,28px) 0;text-align:center;color:#6b7a8f;font-size:clamp(11px,1.3vw,13px);border-top:1px solid #e3e7ee;line-height:1.6}
   footer strong{color:#0e2a47}
 </style>
 </head>
@@ -222,7 +242,7 @@
 
     <!-- Phone 1: Login -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-content" style="padding:40px 28px;display:flex;flex-direction:column">
           <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
@@ -246,7 +266,7 @@
           </div>
           <div class="t-xs" style="text-align:center">By continuing you agree to our Terms & Privacy</div>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 01</span>
         <div class="cap-title">Sign In / Sign Up</div>
@@ -256,7 +276,7 @@
 
     <!-- Phone 2: Home -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-title">
           <div>
@@ -332,7 +352,7 @@
           <div class="tab"><div class="tab-icon">📈</div>Charts</div>
           <div class="tab"><div class="tab-icon">👤</div>Profile</div>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 02</span>
         <div class="cap-title">Home Dashboard</div>
@@ -342,7 +362,7 @@
 
     <!-- Phone 3: Strategy Templates -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-title"><h2>Strategy Templates</h2><span style="font-size:20px">⚙️</span></div>
         <div class="screen-content" style="overflow-y:auto">
@@ -396,7 +416,7 @@
           <div class="tab"><div class="tab-icon">📈</div>Charts</div>
           <div class="tab"><div class="tab-icon">👤</div>Profile</div>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 03</span>
         <div class="cap-title">Strategy Templates</div>
@@ -406,7 +426,7 @@
 
     <!-- Phone 4: Strategy Builder -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-title">
           <div class="row g-10" style="align-items:center"><span style="font-size:18px">←</span><h2 style="font-size:18px">Build Strategy</h2></div>
@@ -472,7 +492,7 @@
 
           <button class="btn mt-16">⚡ Run Backtest</button>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 04</span>
         <div class="cap-title">Strategy Builder</div>
@@ -489,7 +509,7 @@
 
     <!-- Phone 5: Backtest Progress -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-content" style="padding:40px 28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
           <!-- Animated ring -->
@@ -518,7 +538,7 @@
 
           <button class="btn btn-ghost mt-24">Cancel</button>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 05</span>
         <div class="cap-title">Backtest in Progress</div>
@@ -528,7 +548,7 @@
 
     <!-- Phone 6: Backtest Results -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-title">
           <div>
@@ -581,7 +601,7 @@
           <button class="btn mt-16">View Full Trade Log</button>
           <button class="btn btn-ghost mt-8">📤 Share  •  📥 Export CSV</button>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 06</span>
         <div class="cap-title">Backtest Results</div>
@@ -591,7 +611,7 @@
 
     <!-- Phone 7: Option Chain -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-title">
           <div>
@@ -673,7 +693,7 @@
           <div class="tab active"><div class="tab-icon">📈</div>Charts</div>
           <div class="tab"><div class="tab-icon">👤</div>Profile</div>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 07</span>
         <div class="cap-title">Live Option Chain</div>
@@ -683,7 +703,7 @@
 
     <!-- Phone 8: Simulator with Payoff -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-title">
           <h2 style="font-size:17px">Payoff Diagram</h2>
@@ -736,7 +756,7 @@
             <div class="metric"><div class="metric-label">Vega</div><div class="metric-val num-red">-18</div></div>
           </div>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 08</span>
         <div class="cap-title">Option Simulator</div>
@@ -753,7 +773,7 @@
 
     <!-- Phone 9: Paper Trading -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-title">
           <div>
@@ -817,7 +837,7 @@
           <div class="tab"><div class="tab-icon">📈</div>Charts</div>
           <div class="tab"><div class="tab-icon">👤</div>Profile</div>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 09</span>
         <div class="cap-title">Paper Trading</div>
@@ -827,7 +847,7 @@
 
     <!-- Phone 10: Rolling Straddle Chart -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-title">
           <div>
@@ -897,7 +917,7 @@
           <div class="tab active"><div class="tab-icon">📈</div>Charts</div>
           <div class="tab"><div class="tab-icon">👤</div>Profile</div>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 10</span>
         <div class="cap-title">Live Charts</div>
@@ -907,7 +927,7 @@
 
     <!-- Phone 11: Pricing Upgrade -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-title">
           <div class="row g-10" style="align-items:center"><span style="font-size:18px">×</span><h2 style="font-size:17px">Upgrade</h2></div>
@@ -954,7 +974,7 @@
           <button class="btn">Subscribe via UPI / Card</button>
           <div class="t-xs mt-12" style="color:var(--text-2)">30-day money-back guarantee  •  Cancel anytime</div>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 11</span>
         <div class="cap-title">Subscription Upgrade</div>
@@ -964,7 +984,7 @@
 
     <!-- Phone 12: Profile -->
     <div>
-      <div class="phone"><div class="screen">
+      <div class="phone-wrap"><div class="phone"><div class="screen">
         <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
         <div class="screen-title"><h2 style="font-size:17px">Profile</h2><span style="font-size:16px">⚙️</span></div>
         <div class="screen-content" style="overflow-y:auto">
@@ -1018,7 +1038,7 @@
           <div class="tab"><div class="tab-icon">📈</div>Charts</div>
           <div class="tab active"><div class="tab-icon">👤</div>Profile</div>
         </div>
-      </div></div>
+      </div></div></div>
       <div class="cap">
         <span class="cap-num">SCREEN 12</span>
         <div class="cap-title">Profile & Subscription</div>
