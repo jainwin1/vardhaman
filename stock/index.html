@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Options Trading App — MVP Mockup | Vardhman Softwares</title>
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --surface:#121828;
+    --surface-2:#1a2236;
+    --surface-3:#242d44;
+    --border:#2a3349;
+    --pink:#e83e63;
+    --pink-2:#ff5a7f;
+    --gold:#f5b41f;
+    --green:#1ea57b;
+    --red:#e45b4d;
+    --text:#e8ecf5;
+    --text-2:#9aa5bd;
+    --text-3:#6b7a8f;
+    --navy:#0e2a47;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{background:#f4f6fa;color:#1a1f2b;min-height:100vh}
+  .page{max-width:1440px;margin:0 auto;padding:48px 32px 80px}
+  .cover{
+    background:linear-gradient(135deg,#0e2a47 0%,#162d4e 60%,#e83e63 300%);
+    color:#fff;padding:56px 48px;border-radius:20px;margin-bottom:48px;
+    box-shadow:0 20px 60px rgba(14,42,71,.15);
+  }
+  .cover .tag{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:700;margin-bottom:12px}
+  .cover h1{font-size:44px;font-weight:800;margin-bottom:12px;letter-spacing:-.5px}
+  .cover p{font-size:18px;color:#cfd8e5;max-width:720px;line-height:1.5}
+  .cover-meta{display:flex;gap:40px;margin-top:36px;padding-top:28px;border-top:1px solid rgba(255,255,255,.15)}
+  .cover-meta div{font-size:13px}
+  .cover-meta strong{display:block;color:var(--gold);font-size:11px;letter-spacing:1.5px;margin-bottom:6px}
+  .legend{background:#fff;border-radius:12px;padding:20px 28px;margin-bottom:36px;display:flex;gap:32px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .legend-item{display:flex;align-items:center;gap:10px;font-size:13px;color:#4b5768}
+  .legend-dot{width:10px;height:10px;border-radius:50%}
+  .section-title{font-size:22px;font-weight:700;color:#0e2a47;margin:48px 0 8px;display:flex;align-items:baseline;gap:14px}
+  .section-title .num{font-size:13px;color:var(--pink);font-weight:800;letter-spacing:1.5px}
+  .section-sub{font-size:14px;color:#6b7a8f;margin-bottom:24px;max-width:720px}
+  .phones-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:32px;margin-bottom:40px}
+
+  /* Phone frame */
+  .phone{
+    background:#000;border-radius:42px;padding:12px;width:310px;margin:0 auto;
+    box-shadow:0 18px 42px rgba(14,42,71,.18),0 2px 8px rgba(0,0,0,.06);
+    position:relative;
+  }
+  .phone::before{
+    content:"";position:absolute;top:22px;left:50%;transform:translateX(-50%);
+    width:110px;height:26px;background:#000;border-radius:14px;z-index:10;
+  }
+  .screen{
+    background:var(--bg);border-radius:32px;overflow:hidden;height:640px;
+    color:var(--text);position:relative;display:flex;flex-direction:column;
+    transition:background .25s,color .25s;
+  }
+  /* LIGHT THEME: scoped to .screen[data-theme="light"] — overrides the dark tokens */
+  .screen[data-theme="light"]{
+    --bg:#ffffff;
+    --surface:#f7f8fb;
+    --surface-2:#edf0f5;
+    --surface-3:#e0e4ec;
+    --border:#e3e7ee;
+    --text:#1a1f2b;
+    --text-2:#4b5768;
+    --text-3:#8a94a8;
+  }
+  .screen[data-theme="light"] .chain-row{border-bottom:1px solid #edf0f5}
+  .screen[data-theme="light"] .chain-row.atm{background:rgba(245,180,31,.14)}
+  /* Inputs inside cards on light theme get a subtle contrast */
+  .screen[data-theme="light"] .card{box-shadow:0 1px 2px rgba(14,42,71,.03)}
+  /* Hero gradient cards pick up theme vars */
+  .hero-grad{background:linear-gradient(135deg,var(--surface-2),var(--surface)) !important}
+  /* SVG tokens flip with theme */
+  .screen .svg-grid{stroke:var(--surface-3)}
+  .screen .svg-ring-bg{stroke:var(--surface-2)}
+  .screen .svg-axis{fill:var(--text-3)}
+  .screen .svg-label{fill:var(--text)}
+  /* Floating theme toggle */
+  .theme-toggle{
+    position:fixed;top:24px;right:24px;z-index:100;
+    background:#fff;border:1px solid #e3e7ee;border-radius:999px;
+    padding:6px;display:flex;gap:4px;align-items:center;
+    box-shadow:0 6px 20px rgba(14,42,71,.12);
+  }
+  .theme-btn{
+    background:transparent;border:0;padding:8px 14px;border-radius:999px;
+    font-size:12px;font-weight:600;color:#6b7a8f;cursor:pointer;
+    display:flex;align-items:center;gap:6px;transition:all .2s;
+  }
+  .theme-btn.active{background:#0e2a47;color:#fff}
+  .theme-btn.active.light{background:#f5b41f;color:#0e2a47}
+  @media (max-width:600px){
+    .theme-toggle{top:12px;right:12px}
+    .theme-btn{padding:6px 10px;font-size:11px}
+  }
+  .status-bar{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 24px 8px;font-size:13px;font-weight:600;color:var(--text);
+    flex-shrink:0;
+  }
+  .status-right{display:flex;gap:6px;align-items:center;font-size:11px}
+  .screen-title{padding:10px 20px 14px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+  .screen-title h2{font-size:20px;font-weight:700}
+  .screen-content{flex:1;overflow:hidden;padding:0 20px}
+  .tab-bar{
+    display:flex;justify-content:space-around;padding:10px 8px 20px;
+    background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;
+  }
+  .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--text-3)}
+  .tab.active{color:var(--pink)}
+  .tab-icon{width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:18px}
+
+  /* Tiles / cards */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px}
+  .row{display:flex;gap:10px}
+  .row-between{display:flex;justify-content:space-between;align-items:center}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:600;background:rgba(232,62,99,.12);color:var(--pink)}
+  .chip-green{background:rgba(30,165,123,.14);color:var(--green)}
+  .chip-red{background:rgba(228,91,77,.15);color:var(--red)}
+  .chip-gold{background:rgba(245,180,31,.14);color:var(--gold)}
+
+  /* Typography inside phones */
+  .h1{font-size:24px;font-weight:800}
+  .h2{font-size:18px;font-weight:700}
+  .h3{font-size:14px;font-weight:600}
+  .t-muted{color:var(--text-2);font-size:12px}
+  .t-xs{font-size:11px;color:var(--text-3)}
+  .num-big{font-size:28px;font-weight:800;letter-spacing:-.5px}
+  .num-green{color:var(--green)}
+  .num-red{color:var(--red)}
+
+  /* Buttons */
+  .btn{background:var(--pink);color:#fff;border:0;border-radius:12px;padding:14px 0;font-weight:700;font-size:14px;width:100%;cursor:pointer;transition:transform .1s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+  .btn-small{padding:9px 14px;font-size:12px;border-radius:10px;width:auto}
+
+  /* Option chain styling */
+  .chain-head{display:grid;grid-template-columns:1fr 1fr 0.7fr 1fr 1fr;gap:0;font-size:10px;color:var(--text-3);padding:8px 10px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.5px}
+  .chain-row{display:grid;grid-template-columns:1fr 1fr 0.7fr 1fr 1fr;gap:0;font-size:11px;padding:10px 10px;border-bottom:1px solid rgba(42,51,73,.6);align-items:center}
+  .chain-row.atm{background:rgba(245,180,31,.08)}
+  .chain-row.atm .strike{color:var(--gold);font-weight:700}
+  .strike{text-align:center;font-weight:600;color:var(--text)}
+  .ce{color:var(--green)}
+  .pe{color:var(--red)}
+  .oi-bar{height:3px;background:var(--pink);border-radius:2px;margin-top:3px}
+
+  /* Payoff chart SVG */
+  svg{display:block}
+
+  /* Strategy leg card */
+  .leg{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface-2);border-radius:10px;margin-bottom:8px;font-size:12px}
+  .side-b{background:rgba(30,165,123,.2);color:var(--green);padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700}
+  .side-s{background:rgba(228,91,77,.2);color:var(--red);padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700}
+
+  /* Metric tile */
+  .metric{background:var(--surface-2);border-radius:10px;padding:10px 12px;flex:1}
+  .metric-label{font-size:9px;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+  .metric-val{font-size:16px;font-weight:700}
+
+  /* Captions below phones */
+  .cap{margin-top:18px;text-align:center}
+  .cap-title{font-size:15px;font-weight:700;color:#0e2a47}
+  .cap-desc{font-size:12px;color:#6b7a8f;margin-top:4px;max-width:280px;margin-left:auto;margin-right:auto;line-height:1.5}
+  .cap-num{display:inline-block;background:var(--pink);color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:8px;letter-spacing:1px}
+
+  /* Login specific */
+  .logo-hero{font-size:36px;font-weight:900;background:linear-gradient(135deg,#e83e63,#f5b41f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:8px}
+
+  /* Utilities */
+  .mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mt-20{margin-top:20px}.mt-24{margin-top:24px}
+  .mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}
+  .g-8{gap:8px}.g-10{gap:10px}.g-12{gap:12px}
+
+  /* Sticky footer */
+  footer{margin-top:60px;padding:28px 0;text-align:center;color:#6b7a8f;font-size:13px;border-top:1px solid #e3e7ee}
+  footer strong{color:#0e2a47}
+</style>
+</head>
+<body>
+
+<!-- Floating theme toggle -->
+<div class="theme-toggle">
+  <button class="theme-btn active" id="btn-dark" onclick="setTheme('dark')">🌙 Dark</button>
+  <button class="theme-btn" id="btn-light" onclick="setTheme('light')">☀️ Light</button>
+  <button class="theme-btn" id="btn-both"  onclick="setTheme('both')">⇅ Both</button>
+</div>
+
+<div class="page">
+
+  <!-- Cover -->
+  <div class="cover">
+    <div class="tag">MVP MOCKUP • CLIENT PREVIEW</div>
+    <h1>Your Options Trading App</h1>
+    <p>Interactive preview of 10 key screens — how your traders will experience the product on day one. This is a visual MVP, not the final UI. Colors, copy, and layout are locked in Phase 1 of the build.</p>
+    <div class="cover-meta">
+      <div><strong>PREPARED FOR</strong>Mr. Sanjay Bagaria</div>
+      <div><strong>PREPARED BY</strong>Vardhman Softwares</div>
+      <div><strong>DATE</strong>10 May 2026</div>
+      <div><strong>STATUS</strong>Draft v1.0 — for review</div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot" style="background:#e83e63"></span>Primary brand color (customisable)</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#1ea57b"></span>Profit / positive</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#e45b4d"></span>Loss / negative</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#f5b41f"></span>ATM strike / highlight</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#0a0e1a;border:1px solid #ccc"></span>Dark mode (trader preference)</div>
+  </div>
+
+  <!-- ROW 1: Onboarding + Home -->
+  <div class="section-title"><span class="num">01</span> Entry & Home</div>
+  <div class="section-sub">How a new user gets in and what they see first. Designed for single-thumb use.</div>
+  <div class="phones-row">
+
+    <!-- Phone 1: Login -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-content" style="padding:40px 28px;display:flex;flex-direction:column">
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+            <div class="logo-hero">StockForge</div>
+            <div class="t-muted" style="text-align:center;margin-bottom:40px">Backtest • Simulate • Paper Trade</div>
+
+            <div class="card" style="padding:18px;margin-bottom:14px">
+              <div class="t-xs" style="margin-bottom:6px">PHONE NUMBER</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="h3">🇮🇳 +91</span>
+                <span class="h3" style="color:var(--text)">98765 43210</span>
+              </div>
+            </div>
+            <button class="btn">Send OTP</button>
+
+            <div style="text-align:center;color:var(--text-3);font-size:11px;margin:24px 0 12px">OR CONTINUE WITH</div>
+            <div class="row g-10">
+              <button class="btn btn-ghost">🔵 Google</button>
+              <button class="btn btn-ghost"> Apple</button>
+            </div>
+          </div>
+          <div class="t-xs" style="text-align:center">By continuing you agree to our Terms & Privacy</div>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 01</span>
+        <div class="cap-title">Sign In / Sign Up</div>
+        <div class="cap-desc">Phone OTP in 10 seconds. Google & Apple for one-tap login.</div>
+      </div>
+    </div>
+
+    <!-- Phone 2: Home -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-title">
+          <div>
+            <div class="t-xs">GOOD MORNING</div>
+            <h2>Rahul 👋</h2>
+          </div>
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#e83e63,#f5b41f);display:flex;align-items:center;justify-content:center;font-weight:700">R</div>
+        </div>
+        <div class="screen-content" style="overflow-y:auto">
+          <!-- Market snapshot -->
+          <div class="card hero-grad" style="margin-bottom:14px">
+            <div class="row-between mb-8">
+              <span class="h3">NIFTY 50</span>
+              <span class="chip chip-green">+0.42%</span>
+            </div>
+            <div class="num-big">25,483.50</div>
+            <div class="t-muted mt-8">▲ 106.75  •  Open interest rising</div>
+          </div>
+
+          <div class="row g-10 mb-12">
+            <div class="card" style="flex:1;padding:12px">
+              <div class="t-xs">BANK NIFTY</div>
+              <div style="font-size:15px;font-weight:700" class="num-green">52,140.25</div>
+              <div class="t-xs num-green">+0.28%</div>
+            </div>
+            <div class="card" style="flex:1;padding:12px">
+              <div class="t-xs">FIN NIFTY</div>
+              <div style="font-size:15px;font-weight:700" class="num-red">23,456.10</div>
+              <div class="t-xs num-red">-0.14%</div>
+            </div>
+          </div>
+
+          <div class="h3 mb-8">Quick Actions</div>
+          <div class="row g-10 mb-12">
+            <div class="card" style="flex:1;padding:14px;text-align:center">
+              <div style="font-size:24px">⚡</div>
+              <div class="t-xs mt-8" style="color:var(--text)">New Backtest</div>
+            </div>
+            <div class="card" style="flex:1;padding:14px;text-align:center">
+              <div style="font-size:24px">📊</div>
+              <div class="t-xs mt-8" style="color:var(--text)">Simulate</div>
+            </div>
+            <div class="card" style="flex:1;padding:14px;text-align:center">
+              <div style="font-size:24px">💼</div>
+              <div class="t-xs mt-8" style="color:var(--text)">Paper Trade</div>
+            </div>
+          </div>
+
+          <div class="h3 mb-8">Recent Runs</div>
+          <div class="card" style="margin-bottom:8px">
+            <div class="row-between">
+              <div>
+                <div style="font-size:13px;font-weight:600">NIFTY Short Straddle 9:20</div>
+                <div class="t-xs">2 yrs  •  Win 62%</div>
+              </div>
+              <div class="h3 num-green">+₹ 84K</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <div style="font-size:13px;font-weight:600">Iron Condor Weekly</div>
+                <div class="t-xs">1 yr  •  Win 71%</div>
+              </div>
+              <div class="h3 num-green">+₹ 32K</div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-bar">
+          <div class="tab active"><div class="tab-icon">🏠</div>Home</div>
+          <div class="tab"><div class="tab-icon">⚡</div>Backtest</div>
+          <div class="tab"><div class="tab-icon">💼</div>Trade</div>
+          <div class="tab"><div class="tab-icon">📈</div>Charts</div>
+          <div class="tab"><div class="tab-icon">👤</div>Profile</div>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 02</span>
+        <div class="cap-title">Home Dashboard</div>
+        <div class="cap-desc">Market snapshot, quick actions, and recent backtest runs — all above the fold.</div>
+      </div>
+    </div>
+
+    <!-- Phone 3: Strategy Templates -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-title"><h2>Strategy Templates</h2><span style="font-size:20px">⚙️</span></div>
+        <div class="screen-content" style="overflow-y:auto">
+          <div class="row g-8 mb-12" style="overflow-x:auto">
+            <span class="chip" style="background:var(--pink);color:#fff">All</span>
+            <span class="chip" style="background:var(--surface-2);color:var(--text-2)">Bullish</span>
+            <span class="chip" style="background:var(--surface-2);color:var(--text-2)">Bearish</span>
+            <span class="chip" style="background:var(--surface-2);color:var(--text-2)">Neutral</span>
+          </div>
+
+          <!-- Template cards -->
+          <div class="card mb-12">
+            <div class="row-between mb-8">
+              <div class="h3">Short Straddle 9:20</div>
+              <span class="chip chip-gold">★ Popular</span>
+            </div>
+            <div class="t-muted mb-12" style="font-size:11px;line-height:1.5">Sell ATM CE + PE at 9:20 AM. Best in low-VIX regimes. 2 legs.</div>
+            <div class="row g-10">
+              <div class="metric"><div class="metric-label">Win Rate</div><div class="metric-val num-green">62%</div></div>
+              <div class="metric"><div class="metric-label">Avg P&L</div><div class="metric-val">₹1.2K</div></div>
+              <div class="metric"><div class="metric-label">Max DD</div><div class="metric-val num-red">8%</div></div>
+            </div>
+          </div>
+
+          <div class="card mb-12">
+            <div class="row-between mb-8">
+              <div class="h3">Iron Condor 1SD</div>
+              <span class="chip">PRO</span>
+            </div>
+            <div class="t-muted mb-12" style="font-size:11px;line-height:1.5">Defined-risk, 4 legs at 16Δ. Best for sideways markets.</div>
+            <div class="row g-10">
+              <div class="metric"><div class="metric-label">Win Rate</div><div class="metric-val num-green">71%</div></div>
+              <div class="metric"><div class="metric-label">Avg P&L</div><div class="metric-val">₹850</div></div>
+              <div class="metric"><div class="metric-label">Max DD</div><div class="metric-val num-red">4%</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row-between mb-8">
+              <div class="h3">Calendar Spread</div>
+            </div>
+            <div class="t-muted" style="font-size:11px;line-height:1.5">Sell near expiry, buy far. Plays theta.</div>
+          </div>
+
+          <button class="btn mt-16" style="background:transparent;border:2px dashed var(--border);color:var(--text-2)">+ Build Custom</button>
+        </div>
+        <div class="tab-bar">
+          <div class="tab"><div class="tab-icon">🏠</div>Home</div>
+          <div class="tab active"><div class="tab-icon">⚡</div>Backtest</div>
+          <div class="tab"><div class="tab-icon">💼</div>Trade</div>
+          <div class="tab"><div class="tab-icon">📈</div>Charts</div>
+          <div class="tab"><div class="tab-icon">👤</div>Profile</div>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 03</span>
+        <div class="cap-title">Strategy Templates</div>
+        <div class="cap-desc">Pre-built strategies with live stats. One tap to backtest or customize.</div>
+      </div>
+    </div>
+
+    <!-- Phone 4: Strategy Builder -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-title">
+          <div class="row g-10" style="align-items:center"><span style="font-size:18px">←</span><h2 style="font-size:18px">Build Strategy</h2></div>
+          <span style="font-size:12px;color:var(--pink);font-weight:700">SAVE</span>
+        </div>
+        <div class="screen-content" style="overflow-y:auto">
+          <div class="card mb-12">
+            <div class="t-xs mb-8">UNDERLYING</div>
+            <div class="row-between">
+              <div class="h2">NIFTY</div>
+              <span class="chip">Weekly</span>
+            </div>
+            <div class="t-muted mt-8">Expiry: 15 May 2026</div>
+          </div>
+
+          <div class="h3 mb-8">Entry Legs (2)</div>
+          <div class="leg">
+            <span class="side-s">SELL</span>
+            <div style="flex:1">
+              <div style="font-weight:600">25500 CE</div>
+              <div class="t-xs">ATM  •  Qty 50 (1 lot)</div>
+            </div>
+            <span class="t-xs">₹ 124</span>
+          </div>
+          <div class="leg">
+            <span class="side-s">SELL</span>
+            <div style="flex:1">
+              <div style="font-weight:600">25500 PE</div>
+              <div class="t-xs">ATM  •  Qty 50 (1 lot)</div>
+            </div>
+            <span class="t-xs">₹ 131</span>
+          </div>
+          <button class="btn btn-ghost btn-small" style="width:100%;margin-top:4px;padding:10px 0">+ Add Leg</button>
+
+          <div class="h3 mb-8 mt-16">Rules</div>
+          <div class="card" style="padding:12px 14px;margin-bottom:6px">
+            <div class="row-between">
+              <div>
+                <div style="font-weight:600;font-size:12px">Entry Time</div>
+                <div class="t-xs">09:20 AM IST</div>
+              </div>
+              <span style="color:var(--text-3)">›</span>
+            </div>
+          </div>
+          <div class="card" style="padding:12px 14px;margin-bottom:6px">
+            <div class="row-between">
+              <div>
+                <div style="font-weight:600;font-size:12px">Exit Time</div>
+                <div class="t-xs">15:15 PM IST</div>
+              </div>
+              <span style="color:var(--text-3)">›</span>
+            </div>
+          </div>
+          <div class="card" style="padding:12px 14px;margin-bottom:6px">
+            <div class="row-between">
+              <div>
+                <div style="font-weight:600;font-size:12px">Stop Loss</div>
+                <div class="t-xs">30% of premium received</div>
+              </div>
+              <span style="color:var(--text-3)">›</span>
+            </div>
+          </div>
+
+          <button class="btn mt-16">⚡ Run Backtest</button>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 04</span>
+        <div class="cap-title">Strategy Builder</div>
+        <div class="cap-desc">Multi-leg strategy with intuitive rules. Up to 8 legs supported.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2: Backtest + Results -->
+  <div class="section-title"><span class="num">02</span> Backtest — the core feature</div>
+  <div class="section-sub">From "Run" to insights in under a minute, with realistic cost modelling.</div>
+  <div class="phones-row">
+
+    <!-- Phone 5: Backtest Progress -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-content" style="padding:40px 28px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+          <!-- Animated ring -->
+          <svg width="200" height="200" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="80" fill="none" class="svg-ring-bg" stroke-width="10"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#e83e63" stroke-width="10" stroke-linecap="round"
+                    stroke-dasharray="502" stroke-dashoffset="170" transform="rotate(-90 100 100)"/>
+            <text x="100" y="95" text-anchor="middle" class="svg-label" font-size="38" font-weight="800">66%</text>
+            <text x="100" y="118" text-anchor="middle" class="svg-axis" font-size="11">complete</text>
+          </svg>
+          <div class="h2 mt-20">Running Backtest…</div>
+          <div class="t-muted mt-8" style="max-width:240px">Processing Jan 2024 → Dec 2025 on NIFTY weekly expiries</div>
+
+          <div class="card mt-24" style="width:100%;padding:12px 16px">
+            <div class="row-between" style="font-size:12px">
+              <span class="t-muted">Trades simulated</span>
+              <strong>312 / 478</strong>
+            </div>
+          </div>
+          <div class="card mt-8" style="width:100%;padding:12px 16px">
+            <div class="row-between" style="font-size:12px">
+              <span class="t-muted">Estimated time</span>
+              <strong>~18s</strong>
+            </div>
+          </div>
+
+          <button class="btn btn-ghost mt-24">Cancel</button>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 05</span>
+        <div class="cap-title">Backtest in Progress</div>
+        <div class="cap-desc">Live progress with simulated-trade count and ETA. Cancel anytime.</div>
+      </div>
+    </div>
+
+    <!-- Phone 6: Backtest Results -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-title">
+          <div>
+            <div class="t-xs">BACKTEST RESULT</div>
+            <h2 style="font-size:16px">Short Straddle 9:20</h2>
+          </div>
+          <span style="font-size:18px">⋯</span>
+        </div>
+        <div class="screen-content" style="overflow-y:auto">
+
+          <!-- Hero P&L -->
+          <div class="card" style="background:linear-gradient(135deg,rgba(30,165,123,.2),rgba(30,165,123,.05));border-color:rgba(30,165,123,.3);margin-bottom:14px">
+            <div class="t-xs">TOTAL P&L (after costs)</div>
+            <div class="num-big num-green">+₹ 84,325</div>
+            <div class="t-xs mt-8 num-green">▲ 8.43% on ₹10L capital</div>
+          </div>
+
+          <!-- Equity curve -->
+          <div class="card mb-12" style="padding:12px">
+            <div class="row-between mb-8">
+              <div class="h3" style="font-size:12px">Equity Curve</div>
+              <span class="t-xs">2 yrs</span>
+            </div>
+            <svg viewBox="0 0 260 90" width="100%" height="90">
+              <defs>
+                <linearGradient id="ec" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#1ea57b" stop-opacity=".5"/>
+                  <stop offset="100%" stop-color="#1ea57b" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 80 L20 75 L40 68 L60 72 L80 60 L100 58 L120 52 L140 55 L160 42 L180 38 L200 30 L220 28 L240 22 L260 18 L260 90 L0 90 Z" fill="url(#ec)"/>
+              <path d="M0 80 L20 75 L40 68 L60 72 L80 60 L100 58 L120 52 L140 55 L160 42 L180 38 L200 30 L220 28 L240 22 L260 18" fill="none" stroke="#1ea57b" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <!-- KPI grid -->
+          <div class="row g-10 mb-12">
+            <div class="metric"><div class="metric-label">Win Rate</div><div class="metric-val num-green">62%</div></div>
+            <div class="metric"><div class="metric-label">Trades</div><div class="metric-val">478</div></div>
+          </div>
+          <div class="row g-10 mb-12">
+            <div class="metric"><div class="metric-label">Max Drawdown</div><div class="metric-val num-red">-8.2%</div></div>
+            <div class="metric"><div class="metric-label">Sharpe Ratio</div><div class="metric-val">1.84</div></div>
+          </div>
+          <div class="row g-10">
+            <div class="metric"><div class="metric-label">Avg Win</div><div class="metric-val num-green">₹ 2,140</div></div>
+            <div class="metric"><div class="metric-label">Avg Loss</div><div class="metric-val num-red">-₹ 1,820</div></div>
+          </div>
+
+          <button class="btn mt-16">View Full Trade Log</button>
+          <button class="btn btn-ghost mt-8">📤 Share  •  📥 Export CSV</button>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 06</span>
+        <div class="cap-title">Backtest Results</div>
+        <div class="cap-desc">Hero P&L, equity curve, and 6 KPIs. All costs (tax, slippage, brokerage) included.</div>
+      </div>
+    </div>
+
+    <!-- Phone 7: Option Chain -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-title">
+          <div>
+            <h2 style="font-size:17px">NIFTY Option Chain</h2>
+            <div class="t-xs" style="color:var(--gold)">● Live  •  Expiry 15 May</div>
+          </div>
+          <span style="font-size:16px">🔍</span>
+        </div>
+        <div class="screen-content" style="padding:0 10px;overflow:hidden">
+          <!-- Spot header -->
+          <div style="background:var(--surface-2);padding:10px 14px;margin:0 -10px;border-bottom:1px solid var(--border)">
+            <div class="row-between">
+              <div>
+                <span class="h3">Spot</span>
+                <span class="h2 num-green" style="margin-left:8px">25,483</span>
+              </div>
+              <div class="row g-8">
+                <span class="chip chip-green">PCR 1.12</span>
+                <span class="chip chip-gold">VIX 14.2</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chain-head">
+            <div>CE OI</div><div>LTP</div><div>STRIKE</div><div>LTP</div><div>PE OI</div>
+          </div>
+          <div class="chain-row">
+            <div class="ce"><div>12.4L</div><div class="oi-bar" style="width:40%;background:#1ea57b"></div></div>
+            <div class="ce">341</div>
+            <div class="strike">25300</div>
+            <div class="pe">42</div>
+            <div class="pe"><div>18.2L</div><div class="oi-bar" style="width:60%"></div></div>
+          </div>
+          <div class="chain-row">
+            <div class="ce"><div>9.8L</div><div class="oi-bar" style="width:32%;background:#1ea57b"></div></div>
+            <div class="ce">218</div>
+            <div class="strike">25400</div>
+            <div class="pe">78</div>
+            <div class="pe"><div>14.1L</div><div class="oi-bar" style="width:47%"></div></div>
+          </div>
+          <div class="chain-row atm">
+            <div class="ce"><div>15.3L</div><div class="oi-bar" style="width:50%;background:#1ea57b"></div></div>
+            <div class="ce">124</div>
+            <div class="strike">25500</div>
+            <div class="pe">131</div>
+            <div class="pe"><div>11.8L</div><div class="oi-bar" style="width:39%"></div></div>
+          </div>
+          <div class="chain-row">
+            <div class="ce"><div>11.2L</div><div class="oi-bar" style="width:37%;background:#1ea57b"></div></div>
+            <div class="ce">68</div>
+            <div class="strike">25600</div>
+            <div class="pe">234</div>
+            <div class="pe"><div>8.4L</div><div class="oi-bar" style="width:28%"></div></div>
+          </div>
+          <div class="chain-row">
+            <div class="ce"><div>8.7L</div><div class="oi-bar" style="width:29%;background:#1ea57b"></div></div>
+            <div class="ce">34</div>
+            <div class="strike">25700</div>
+            <div class="pe">348</div>
+            <div class="pe"><div>6.2L</div><div class="oi-bar" style="width:21%"></div></div>
+          </div>
+          <div class="chain-row">
+            <div class="ce"><div>6.1L</div><div class="oi-bar" style="width:20%;background:#1ea57b"></div></div>
+            <div class="ce">17</div>
+            <div class="strike">25800</div>
+            <div class="pe">468</div>
+            <div class="pe"><div>4.1L</div><div class="oi-bar" style="width:14%"></div></div>
+          </div>
+
+          <div class="card mt-16" style="margin:12px -2px 0;background:var(--surface-2);border:0">
+            <div class="t-xs">MAX PAIN</div>
+            <div class="h3" style="color:var(--gold)">25,500</div>
+          </div>
+        </div>
+        <div class="tab-bar">
+          <div class="tab"><div class="tab-icon">🏠</div>Home</div>
+          <div class="tab"><div class="tab-icon">⚡</div>Backtest</div>
+          <div class="tab"><div class="tab-icon">💼</div>Trade</div>
+          <div class="tab active"><div class="tab-icon">📈</div>Charts</div>
+          <div class="tab"><div class="tab-icon">👤</div>Profile</div>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 07</span>
+        <div class="cap-title">Live Option Chain</div>
+        <div class="cap-desc">OI bars, ATM highlight, max pain, PCR — traders see everything at a glance.</div>
+      </div>
+    </div>
+
+    <!-- Phone 8: Simulator with Payoff -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-title">
+          <h2 style="font-size:17px">Payoff Diagram</h2>
+          <span class="chip chip-gold">What-if</span>
+        </div>
+        <div class="screen-content" style="overflow-y:auto">
+          <div class="row g-10 mb-12">
+            <div class="metric"><div class="metric-label">Max Profit</div><div class="metric-val num-green">₹ 12,750</div></div>
+            <div class="metric"><div class="metric-label">Max Loss</div><div class="metric-val num-red">Unlimited</div></div>
+          </div>
+
+          <div class="card mb-12" style="padding:12px">
+            <svg viewBox="0 0 260 140" width="100%" height="140">
+              <line x1="0" y1="80" x2="260" y2="80" class="svg-grid" stroke-width="1"/>
+              <line x1="130" y1="0" x2="130" y2="140" class="svg-grid" stroke-width="1" stroke-dasharray="3,3"/>
+              <path d="M0 130 L60 100 L100 80 L130 50 L160 80 L200 100 L260 130" fill="none" stroke="#e83e63" stroke-width="2.5"/>
+              <path d="M100 80 L130 50 L160 80 L160 80 L130 80 L100 80 Z" fill="rgba(30,165,123,.25)"/>
+              <text x="130" y="15" fill="#f5b41f" font-size="10" font-weight="700" text-anchor="middle">SPOT 25,483</text>
+              <text x="8" y="20" fill="#1ea57b" font-size="9">+₹12.7K</text>
+              <text x="220" y="128" fill="#e45b4d" font-size="9">LOSS</text>
+            </svg>
+          </div>
+
+          <div class="h3 mb-8">What-if Sliders</div>
+          <div class="card mb-8" style="padding:12px">
+            <div class="row-between mb-8"><span class="t-xs">📉 Spot</span><strong style="font-size:12px">25,483 (+0%)</strong></div>
+            <div style="height:4px;background:var(--surface-3);border-radius:2px;position:relative">
+              <div style="width:50%;height:4px;background:var(--pink);border-radius:2px"></div>
+              <div style="position:absolute;top:-5px;left:50%;width:14px;height:14px;background:var(--pink);border-radius:50%;transform:translateX(-7px)"></div>
+            </div>
+          </div>
+          <div class="card mb-8" style="padding:12px">
+            <div class="row-between mb-8"><span class="t-xs">📊 IV Change</span><strong style="font-size:12px">-2%</strong></div>
+            <div style="height:4px;background:var(--surface-3);border-radius:2px;position:relative">
+              <div style="width:40%;height:4px;background:var(--pink);border-radius:2px"></div>
+              <div style="position:absolute;top:-5px;left:40%;width:14px;height:14px;background:var(--pink);border-radius:50%;transform:translateX(-7px)"></div>
+            </div>
+          </div>
+          <div class="card" style="padding:12px">
+            <div class="row-between mb-8"><span class="t-xs">⏱ Days to Expiry</span><strong style="font-size:12px">4 days</strong></div>
+            <div style="height:4px;background:var(--surface-3);border-radius:2px;position:relative">
+              <div style="width:65%;height:4px;background:var(--pink);border-radius:2px"></div>
+              <div style="position:absolute;top:-5px;left:65%;width:14px;height:14px;background:var(--pink);border-radius:50%;transform:translateX(-7px)"></div>
+            </div>
+          </div>
+
+          <div class="row g-10 mt-16">
+            <div class="metric"><div class="metric-label">Delta</div><div class="metric-val">0.04</div></div>
+            <div class="metric"><div class="metric-label">Theta</div><div class="metric-val num-green">+42</div></div>
+            <div class="metric"><div class="metric-label">Vega</div><div class="metric-val num-red">-18</div></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 08</span>
+        <div class="cap-title">Option Simulator</div>
+        <div class="cap-desc">Interactive payoff with IV, time & spot sliders. Greeks recalculate live.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 3: Paper Trading + Charts + Pricing -->
+  <div class="section-title"><span class="num">03</span> Practice, Monitor, Subscribe</div>
+  <div class="section-sub">Live practice, market charts, and the monetisation funnel.</div>
+  <div class="phones-row">
+
+    <!-- Phone 9: Paper Trading -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-title">
+          <div>
+            <h2 style="font-size:17px">Paper Trading</h2>
+            <div class="t-xs">Virtual Wallet  •  ₹ 10,00,000</div>
+          </div>
+          <span class="chip chip-green">● LIVE</span>
+        </div>
+        <div class="screen-content" style="overflow-y:auto">
+          <div class="card" style="background:linear-gradient(135deg,#e83e63,#ff5a7f);border:0;margin-bottom:14px">
+            <div style="font-size:11px;color:#ffd3dd;margin-bottom:4px">UNREALIZED P&L (2 positions)</div>
+            <div class="num-big" style="color:#fff">+₹ 3,840</div>
+            <div style="font-size:11px;color:#ffd3dd;margin-top:4px">▲ 0.38% today</div>
+          </div>
+
+          <div class="row g-10 mb-12">
+            <div class="metric"><div class="metric-label">Delta</div><div class="metric-val">-0.02</div></div>
+            <div class="metric"><div class="metric-label">Theta</div><div class="metric-val num-green">+184</div></div>
+            <div class="metric"><div class="metric-label">Margin</div><div class="metric-val">₹ 1.4L</div></div>
+          </div>
+
+          <div class="h3 mb-8">Open Positions</div>
+          <div class="card mb-8" style="padding:12px 14px">
+            <div class="row-between mb-8">
+              <div>
+                <div style="font-weight:600;font-size:13px">25500 CE</div>
+                <div class="t-xs">SELL  •  1 lot  •  Entry ₹ 124</div>
+              </div>
+              <div style="text-align:right">
+                <div class="h3 num-green">+₹ 2,100</div>
+                <div class="t-xs">LTP ₹ 82</div>
+              </div>
+            </div>
+            <div style="height:3px;background:rgba(30,165,123,.2);border-radius:2px">
+              <div style="width:70%;height:3px;background:var(--green);border-radius:2px"></div>
+            </div>
+          </div>
+          <div class="card mb-12" style="padding:12px 14px">
+            <div class="row-between mb-8">
+              <div>
+                <div style="font-weight:600;font-size:13px">25500 PE</div>
+                <div class="t-xs">SELL  •  1 lot  •  Entry ₹ 131</div>
+              </div>
+              <div style="text-align:right">
+                <div class="h3 num-green">+₹ 1,740</div>
+                <div class="t-xs">LTP ₹ 96</div>
+              </div>
+            </div>
+            <div style="height:3px;background:rgba(30,165,123,.2);border-radius:2px">
+              <div style="width:55%;height:3px;background:var(--green);border-radius:2px"></div>
+            </div>
+          </div>
+
+          <button class="btn">+ New Position</button>
+          <button class="btn btn-ghost mt-8">Square off All</button>
+        </div>
+        <div class="tab-bar">
+          <div class="tab"><div class="tab-icon">🏠</div>Home</div>
+          <div class="tab"><div class="tab-icon">⚡</div>Backtest</div>
+          <div class="tab active"><div class="tab-icon">💼</div>Trade</div>
+          <div class="tab"><div class="tab-icon">📈</div>Charts</div>
+          <div class="tab"><div class="tab-icon">👤</div>Profile</div>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 09</span>
+        <div class="cap-title">Paper Trading</div>
+        <div class="cap-desc">Live P&L, aggregate Greeks, margin usage. Square off with one tap.</div>
+      </div>
+    </div>
+
+    <!-- Phone 10: Rolling Straddle Chart -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-title">
+          <div>
+            <h2 style="font-size:17px">Rolling Straddle</h2>
+            <div class="t-xs">NIFTY  •  ATM  •  Today</div>
+          </div>
+          <span style="font-size:16px">⚙️</span>
+        </div>
+        <div class="screen-content" style="overflow-y:auto">
+          <div class="row g-8 mb-12">
+            <span class="chip" style="background:var(--pink);color:#fff">1m</span>
+            <span class="chip" style="background:var(--surface-2);color:var(--text-2)">5m</span>
+            <span class="chip" style="background:var(--surface-2);color:var(--text-2)">15m</span>
+            <span class="chip" style="background:var(--surface-2);color:var(--text-2)">1h</span>
+            <span class="chip" style="background:var(--surface-2);color:var(--text-2)">1D</span>
+          </div>
+
+          <div class="card hero-grad mb-12">
+            <div class="row-between mb-8">
+              <span class="t-xs">STRADDLE PRICE</span>
+              <span class="chip chip-red">-12.4%</span>
+            </div>
+            <div class="num-big">₹ 255</div>
+            <div class="t-xs mt-8 num-red">▼ 36 since 9:20 AM</div>
+          </div>
+
+          <!-- Chart -->
+          <div class="card mb-12" style="padding:8px">
+            <svg viewBox="0 0 280 160" width="100%" height="160">
+              <defs>
+                <linearGradient id="sg" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#e83e63" stop-opacity=".4"/>
+                  <stop offset="100%" stop-color="#e83e63" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g class="svg-grid" stroke-width=".5">
+                <line x1="0" y1="30" x2="280" y2="30"/>
+                <line x1="0" y1="70" x2="280" y2="70"/>
+                <line x1="0" y1="110" x2="280" y2="110"/>
+              </g>
+              <path d="M0 40 L30 45 L60 55 L85 65 L110 75 L135 90 L160 100 L185 110 L210 120 L240 125 L280 130 L280 160 L0 160 Z" fill="url(#sg)"/>
+              <path d="M0 40 L30 45 L60 55 L85 65 L110 75 L135 90 L160 100 L185 110 L210 120 L240 125 L280 130" fill="none" stroke="#e83e63" stroke-width="2.5"/>
+              <circle cx="280" cy="130" r="4" fill="#e83e63"/>
+              <text x="10" y="20" class="svg-axis" font-size="9">₹ 291 (high)</text>
+              <text x="10" y="156" class="svg-axis" font-size="9">9:15</text>
+              <text x="245" y="156" class="svg-axis" font-size="9">15:15</text>
+            </svg>
+          </div>
+
+          <div class="h3 mb-8">OI Change (strike)</div>
+          <div style="font-size:11px">
+            <div class="row-between mb-8" style="padding:6px 0"><span>25700 CE</span>
+              <div style="flex:1;margin:0 12px;height:6px;background:var(--surface-3);border-radius:3px"><div style="width:70%;height:6px;background:var(--green);border-radius:3px"></div></div>
+              <span class="num-green">+84K</span></div>
+            <div class="row-between mb-8" style="padding:6px 0"><span>25600 CE</span>
+              <div style="flex:1;margin:0 12px;height:6px;background:var(--surface-3);border-radius:3px"><div style="width:45%;height:6px;background:var(--green);border-radius:3px"></div></div>
+              <span class="num-green">+52K</span></div>
+            <div class="row-between mb-8" style="padding:6px 0"><span>25400 PE</span>
+              <div style="flex:1;margin:0 12px;height:6px;background:var(--surface-3);border-radius:3px"><div style="width:30%;height:6px;background:var(--red);border-radius:3px"></div></div>
+              <span class="num-red">-34K</span></div>
+          </div>
+        </div>
+        <div class="tab-bar">
+          <div class="tab"><div class="tab-icon">🏠</div>Home</div>
+          <div class="tab"><div class="tab-icon">⚡</div>Backtest</div>
+          <div class="tab"><div class="tab-icon">💼</div>Trade</div>
+          <div class="tab active"><div class="tab-icon">📈</div>Charts</div>
+          <div class="tab"><div class="tab-icon">👤</div>Profile</div>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 10</span>
+        <div class="cap-title">Live Charts</div>
+        <div class="cap-desc">Rolling straddle, OI buildup, change-in-OI — options-specific visualisations.</div>
+      </div>
+    </div>
+
+    <!-- Phone 11: Pricing Upgrade -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-title">
+          <div class="row g-10" style="align-items:center"><span style="font-size:18px">×</span><h2 style="font-size:17px">Upgrade</h2></div>
+          <span class="t-xs">Skip</span>
+        </div>
+        <div class="screen-content" style="overflow-y:auto;text-align:center">
+          <div style="font-size:44px;margin:8px 0">🚀</div>
+          <div class="h2">Unlock your potential</div>
+          <div class="t-muted mt-8 mb-16" style="font-size:12px">You've used all 3 free backtests today. Upgrade to run 200 more.</div>
+
+          <div class="card mb-8" style="text-align:left;border:2px solid var(--pink);background:linear-gradient(135deg,rgba(232,62,99,.1),transparent)">
+            <div class="row-between mb-8">
+              <div>
+                <div class="chip" style="background:var(--pink);color:#fff">POPULAR</div>
+                <div class="h2 mt-8">Pro</div>
+              </div>
+              <div style="text-align:right">
+                <div class="num-big">₹ 799</div>
+                <div class="t-xs">per month</div>
+              </div>
+            </div>
+            <div style="font-size:11px;line-height:1.8;color:var(--text-2)">
+              ✓ 200 backtests per day<br/>
+              ✓ 5 years history<br/>
+              ✓ Live option chain<br/>
+              ✓ 8-leg strategies<br/>
+              ✓ CSV export + chat support
+            </div>
+          </div>
+
+          <div class="card mb-12" style="text-align:left">
+            <div class="row-between mb-8">
+              <div class="h3">Starter</div>
+              <div style="text-align:right">
+                <div class="h2">₹ 299</div>
+                <div class="t-xs">per month</div>
+              </div>
+            </div>
+            <div style="font-size:11px;line-height:1.8;color:var(--text-2)">
+              ✓ 25 backtests/day  ✓ 2 yr history<br/>✓ 4-leg strategies
+            </div>
+          </div>
+
+          <button class="btn">Subscribe via UPI / Card</button>
+          <div class="t-xs mt-12" style="color:var(--text-2)">30-day money-back guarantee  •  Cancel anytime</div>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 11</span>
+        <div class="cap-title">Subscription Upgrade</div>
+        <div class="cap-desc">Triggered when user hits free-tier limit. Razorpay checkout in one tap.</div>
+      </div>
+    </div>
+
+    <!-- Phone 12: Profile -->
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="status-bar"><span>9:41</span><span class="status-right">📶 📶 🔋</span></div>
+        <div class="screen-title"><h2 style="font-size:17px">Profile</h2><span style="font-size:16px">⚙️</span></div>
+        <div class="screen-content" style="overflow-y:auto">
+          <div style="text-align:center;padding:14px 0">
+            <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#e83e63,#f5b41f);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#fff">R</div>
+            <div class="h2 mt-12">Rahul Sharma</div>
+            <div class="t-xs">rahul@example.com</div>
+            <span class="chip mt-8" style="background:var(--gold);color:#0a0e1a">★ PRO MEMBER</span>
+          </div>
+
+          <div class="card mb-8">
+            <div class="row-between">
+              <div>
+                <div class="t-xs">CURRENT PLAN</div>
+                <div class="h3">Pro — ₹ 799/mo</div>
+              </div>
+              <span style="color:var(--pink);font-size:11px;font-weight:700">MANAGE ›</span>
+            </div>
+            <div class="t-xs mt-8" style="color:var(--text-2)">Renews on 10 June 2026</div>
+          </div>
+
+          <div class="card mb-8">
+            <div class="row-between">
+              <div>
+                <div style="font-size:13px;font-weight:600">🎁 Referrals</div>
+                <div class="t-xs">3 friends joined  •  45 days earned</div>
+              </div>
+              <span style="color:var(--pink);font-size:11px;font-weight:700">INVITE ›</span>
+            </div>
+          </div>
+
+          <div class="h3 mt-16 mb-8">Usage this month</div>
+          <div class="row g-10 mb-12">
+            <div class="metric"><div class="metric-label">Backtests</div><div class="metric-val">142 / 6000</div></div>
+            <div class="metric"><div class="metric-label">Strategies</div><div class="metric-val">12 saved</div></div>
+          </div>
+
+          <div class="card mb-8" style="padding:14px 16px">
+            <div class="row-between"><span style="font-size:13px">🌙 Dark Mode</span>
+              <div style="width:36px;height:20px;background:var(--pink);border-radius:10px;position:relative"><div style="width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:2px;right:2px"></div></div>
+            </div>
+          </div>
+          <div class="card mb-8" style="padding:14px 16px"><div class="row-between"><span style="font-size:13px">🔔 Notifications</span><span style="color:var(--text-3)">›</span></div></div>
+          <div class="card mb-8" style="padding:14px 16px"><div class="row-between"><span style="font-size:13px">🛡 Privacy & Security</span><span style="color:var(--text-3)">›</span></div></div>
+          <div class="card" style="padding:14px 16px"><div class="row-between"><span style="font-size:13px;color:var(--red)">⎋ Sign Out</span></div></div>
+        </div>
+        <div class="tab-bar">
+          <div class="tab"><div class="tab-icon">🏠</div>Home</div>
+          <div class="tab"><div class="tab-icon">⚡</div>Backtest</div>
+          <div class="tab"><div class="tab-icon">💼</div>Trade</div>
+          <div class="tab"><div class="tab-icon">📈</div>Charts</div>
+          <div class="tab active"><div class="tab-icon">👤</div>Profile</div>
+        </div>
+      </div></div>
+      <div class="cap">
+        <span class="cap-num">SCREEN 12</span>
+        <div class="cap-title">Profile & Subscription</div>
+        <div class="cap-desc">Plan, referrals, usage meter. Self-serve subscription management.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <strong>Vardhman Softwares</strong> — MVP Mockup v1.0 — Confidential — Prepared for Mr. Sanjay Bagaria<br/>
+    <span style="color:#9aa5bd">This is a visual preview, not a final UI. Final designs are delivered in Phase 1 of the project.</span>
+  </footer>
+
+</div>
+
+<script>
+  // Tag every .screen with data-theme so we can flip en masse.
+  const screens = document.querySelectorAll('.phone .screen');
+  // Capture the index of each phone in the overall order so "both" mode can
+  // alternate neatly.
+  screens.forEach((s, i) => s.dataset.phoneIndex = i);
+
+  function setTheme(mode){
+    // Update buttons
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active','light'));
+    const btn = document.getElementById('btn-' + mode);
+    btn.classList.add('active');
+    if (mode === 'light') btn.classList.add('light');
+
+    screens.forEach((s, i) => {
+      if (mode === 'dark') s.setAttribute('data-theme','dark');
+      else if (mode === 'light') s.setAttribute('data-theme','light');
+      else if (mode === 'both') s.setAttribute('data-theme', i % 2 === 0 ? 'dark' : 'light');
+    });
+  }
+  // Default to dark
+  setTheme('dark');
+</script>
+
+</body>
+</html>
